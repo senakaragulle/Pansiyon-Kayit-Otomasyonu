@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Pansiyon Otomasyonu - Yeni Kayıt</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+        .sidebar {
+            width: 260px;
+            background-color: #1a252f;
+            color: white;
+            padding: 25px 20px;
+            flex-shrink: 0;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+        .sidebar h4 {
+            color: #1abc9c;
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 35px;
+            border-bottom: 1px solid #34495e;
+            padding-bottom: 15px;
+        }
+        .sidebar a {
+            color: #bdc3c7;
+            text-decoration: none;
+            display: block;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: 0.3s;
+            font-size: 16px;
+        }
+        .sidebar a:hover {
+            background-color: #34495e;
+            color: white;
+            transform: translateX(5px);
+        }
+        .active-link {
+            background-color: #1abc9c !important;
+            color: white !important;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 40px;
+        }
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h4>PANSİYON SİSTEMİ</h4>
+    <a th:href="@{/anasayfa}"><i class="fa-solid fa-house me-2"></i> Anasayfa</a>
+    <a th:href="@{/musteri/kayit}" class="active-link"><i class="fa-solid fa-user-plus me-2"></i> Yeni Kayıt</a>
+    <a th:href="@{/musteri/liste}"><i class="fa-solid fa-users me-2"></i> Müşteri Listesi</a>
+    <a th:href="@{/musteri/oda-durumu}"><i class="fa-solid fa-bed me-2"></i> Oda Durumları</a>
+    <a th:href="@{/musteri/gelir-gider}"><i class="fa-solid fa-wallet me-2"></i> Gelir Raporu</a>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Çıkış Yap
+        </button>
+    </form>
+</div>
+
+<div class="main-content">
+    <div class="form-card">
+        <h3 class="mb-4 fw-bold text-dark border-bottom pb-2">Müşteri Kayıt İşlemi</h3>
+
+        <form th:action="@{/musteri/kayit}" th:object="${musteri}" method="post">
+
+            <h5 class="text-dark fw-bold mb-3"><i class="fa-solid fa-user me-2"></i>1. Kişi Bilgileri</h5>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="ad" class="form-label fw-semibold">Müşteri Adı</label>
+                    <input type="text" id="ad" th:field="*{ad}" class="form-control" required placeholder="Adı giriniz">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="soyad" class="form-label fw-semibold">Müşteri Soyadı</label>
+                    <input type="text" id="soyad" th:field="*{soyad}" class="form-control" required placeholder="Soyadı giriniz">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="telefon" class="form-label fw-semibold">Telefon Numarası</label>
+                    <input type="text" id="telefon" th:field="*{telefon}" class="form-control" required placeholder="05xx xxx xx xx">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="tcNo" class="form-label fw-semibold">1. Kişi TC Kimlik Numarası</label>
+                    <input type="text" id="tcNo" th:field="*{tcNo}" class="form-control" required maxlength="11" minlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '');" placeholder="11 haneli TC giriniz">
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <h5 class="text-dark fw-bold mb-3"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Konaklama ve Fatura Bilgileri</h5>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="odaNo" class="form-label fw-semibold">Oda Numarası</label>
+                    <select id="odaNo" th:field="*{odaNo}" class="form-select" onchange="kontrolEtOdaTipi()" required>
+                        <option value="">-- Oda Seçiniz --</option>
+
+                        <optgroup label="Tek Kişilik Odalar (1-10)">
+                            <option th:each="i : ${#numbers.sequence(1, 10)}"
+                                    th:if="${!doluOdaNolar.contains(i.toString())}"
+                                    th:value="${i}"
+                                    th:text="'Oda ' + ${i}"></option>
+                        </optgroup>
+
+                        <optgroup label="Çift Kişilik Odalar (11-20)">
+                            <option th:each="i : ${#numbers.sequence(11, 20)}"
+                                    th:if="${!doluOdaNolar.contains(i.toString())}"
+                                    th:value="${i}"
+                                    th:text="'Oda ' + ${i}"></option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="girisTarihi" class="form-label fw-semibold">Giriş Tarihi</label>
+                    <input type="date" id="girisTarihi" th:field="*{girisTarihi}" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="gunSayisi" class="form-label fw-semibold">Kalınacak Gün Sayısı</label>
+                    <input type="number" id="gunSayisi" th:field="*{gunSayisi}" class="form-control" min="1" required placeholder="Örn: 3" oninput="hesaplaToplamUcret()">
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="gunlukUcret" class="form-label fw-semibold">Günlük Ücret (₺)</label>
+                    <input type="number" id="gunlukUcret" th:field="*{gunlukUcret}" class="form-control" min="0" required placeholder="Örn: 500" oninput="hesaplaToplamUcret()">
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="toplamUcret" class="form-label fw-semibold text-primary">Toplam Fatura Ücreti (₺)</label>
+                    <input type="text" id="toplamUcret" th:field="*{toplamUcret}" class="form-control bg-light text-primary fw-bold" readonly placeholder="0">
+                </div>
+            </div>
+
+
+            <div id="ikinciKisiAlani" class="p-4 mb-4 border border-success rounded bg-light" style="display: none; margin-top: 20px;">
+                <h5 class="text-success fw-bold mb-3 border-bottom border-success pb-2">
+                    <i class="fa-solid fa-user-group me-2"></i>2. Kişi (Refakatçi) Bilgileri
+                </h5>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="ikinciAd" class="form-label fw-semibold text-dark">2. Kişi Adı</label>
+                        <input type="text" id="ikinciAd" th:field="*{ikinciAd}" class="form-control" placeholder="Adı giriniz">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="ikinciSoyad" class="form-label fw-semibold text-dark">2. Kişi Soyadı</label>
+                        <input type="text" id="ikinciSoyad" th:field="*{ikinciSoyad}" class="form-control" placeholder="Soyadı giriniz">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="ikinciTcNo" class="form-label fw-semibold text-dark">2. Kişi TC Kimlik No</label>
+                        <input type="text" id="ikinciTcNo" th:field="*{ikinciTcNo}" class="form-control" maxlength="11" minlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '');" placeholder="11 haneli TC giriniz">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="ikinciTelefon" class="form-label fw-semibold text-dark">2. Kişi Telefon No</label>
+                        <input type="text" id="ikinciTelefon" th:field="*{ikinciTelefon}" class="form-control" placeholder="05xx xxx xx xx">
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
+                <a th:href="@{/anasayfa}" class="btn btn-secondary px-4">İptal</a>
+                <button type="submit" class="btn btn-success px-4" style="background-color: #1abc9c; border: none;">Müşteriyi Kaydet</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    function kontrolEtOdaTipi() {
+        var secilenOda = parseInt(document.getElementById("odaNo").value);
+        var ikinciKisiKutusu = document.getElementById("ikinciKisiAlani");
+
+        var ikAd = document.getElementById("ikinciAd");
+        var ikSoyad = document.getElementById("ikinciSoyad");
+        var ikTc = document.getElementById("ikinciTcNo");
+        var ikTel = document.getElementById("ikinciTelefon");
+
+        if (secilenOda >= 11 && secilenOda <= 20) {
+            ikinciKisiKutusu.style.display = "block";
+            ikAd.setAttribute("required", "required");
+            ikSoyad.setAttribute("required", "required");
+            ikTc.setAttribute("required", "required");
+            ikTel.setAttribute("required", "required");
+        } else {
+            ikinciKisiKutusu.style.display = "none";
+            ikAd.removeAttribute("required");
+            ikSoyad.removeAttribute("required");
+            ikTc.removeAttribute("required");
+            ikTel.removeAttribute("required");
+
+            ikAd.value = "";
+            ikSoyad.value = "";
+            ikTc.value = "";
+            ikTel.value = "";
+        }
+    }
+
+    function hesaplaToplamUcret() {
+        var gun = parseFloat(document.getElementById("gunSayisi").value) || 0;
+        var ucret = parseFloat(document.getElementById("gunlukUcret").value) || 0;
+        var toplam = gun * ucret;
+
+        document.getElementById("toplamUcret").value = toplam;
+    }
+
+    window.onload = function() {
+        kontrolEtOdaTipi();
+        hesaplaToplamUcret();
+    };
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
